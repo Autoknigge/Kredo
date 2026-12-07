@@ -69,6 +69,19 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk Kredo.apk
           cp app/build/outputs/bundle/release/app-release.aab Kredo.aab
 
+      - name: Testversion bauen (eigene App "Kredo Test" neben der Store-Version)
+        if: env.HAS_KEYSTORE == 'true'
+        run: |
+          KS_PW_C="$(printf '%s' "$KS_PW" | tr -d '\r\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+          KS_ALIAS_C="$(printf '%s' "$KS_ALIAS" | tr -d '\r\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+          KS_KEY_PW_C="$(printf '%s' "$KS_KEY_PW" | tr -d '\r\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+          gradle assembleRelease --no-daemon -PTEST_BUILD=true \
+            -PKEYSTORE_FILE="$RUNNER_TEMP/release.jks" \
+            -PKEYSTORE_PASSWORD="$KS_PW_C" \
+            -PKEY_ALIAS="$KS_ALIAS_C" \
+            -PKEY_PASSWORD="$KS_KEY_PW_C"
+          cp app/build/outputs/apk/release/app-release.apk KredoTest.apk
+
       - uses: actions/upload-artifact@v7
         if: env.HAS_KEYSTORE == 'true'
         with:
@@ -76,6 +89,7 @@ jobs:
           path: |
             Kredo.apk
             Kredo.aab
+            KredoTest.apk
 
       - name: GitHub-Release (bei Tag, z. B. 1.0)
         if: startsWith(github.ref, 'refs/tags/')
@@ -92,4 +106,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete aktuell --yes --cleanup-tag 2>/dev/null || true
-          gh release create aktuell Kredo.apk Kredo.aab --title "Kredo (aktueller Build)" --notes "Automatisch erzeugt aus Commit ${{ github.sha }}" --target ${{ github.sha }}
+          gh release create aktuell Kredo.apk Kredo.aab KredoTest.apk --title "Kredo (aktueller Build)" --notes "Automatisch erzeugt aus Commit ${{ github.sha }}" --target ${{ github.sha }}
