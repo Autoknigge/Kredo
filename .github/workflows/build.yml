@@ -85,3 +85,11 @@ jobs:
             Kredo.apk
             Kredo.aab
           fail_on_unmatched_files: false
+
+      - name: Als Release "aktuell" ablegen
+        if: env.HAS_KEYSTORE == 'true' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete aktuell --yes --cleanup-tag 2>/dev/null || true
+          gh release create aktuell Kredo.apk Kredo.aab --title "Kredo (aktueller Build)" --notes "Automatisch erzeugt aus Commit ${{ github.sha }}" --target ${{ github.sha }}
