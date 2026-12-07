@@ -146,13 +146,16 @@ class MainActivity : AppCompatActivity() {
 
         // Kopf mit Logo und Version
         val logoBox = FrameLayout(this)
-        logoBox.addView(android.widget.ImageView(this).apply {
+        val logoFrame = FrameLayout(this)
+        logoFrame.addView(android.widget.ImageView(this).apply {
             setImageResource(R.drawable.logo_kredo)
             adjustViewBounds = true
             contentDescription = "Kredo Immorechner"
-        }, FrameLayout.LayoutParams(dp(260), WRAP, Gravity.CENTER_HORIZONTAL))
+        }, FrameLayout.LayoutParams(MATCH, WRAP))
         val ver = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
-        logoBox.addView(text(ver, 10f, DIM), FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.END))
+        logoFrame.addView(text(ver, 9f, Color.parseColor("#F2C94C")).apply { setShadowLayer(3f, 0f, 1f, Color.BLACK) },
+            FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.START).apply { leftMargin = dp(16); topMargin = dp(10) })
+        logoBox.addView(logoFrame, FrameLayout.LayoutParams(dp(260), WRAP, Gravity.CENTER_HORIZONTAL))
         col.addView(logoBox, LinearLayout.LayoutParams(MATCH, WRAP))
 
         // --- Kauf und Nebenkosten
