@@ -821,7 +821,7 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 r.onFailure { android.widget.Toast.makeText(this, "Die PDF konnte nicht erstellt werden.", android.widget.Toast.LENGTH_LONG).show() }
-                r.onSuccess { file ->
+                r.onSuccess { file -> AdManager.showInter(this) {
                     when (action) {
                         0 -> {
                             val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.files", file)
@@ -848,7 +848,7 @@ class MainActivity : AppCompatActivity() {
                             ).show()
                         }
                     }
-                }
+                } }
             }
         }.start()
     }
