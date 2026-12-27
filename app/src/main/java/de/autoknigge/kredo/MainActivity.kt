@@ -59,6 +59,7 @@ class MainActivity : AppCompatActivity() {
     private val main = Handler(Looper.getMainLooper())
     private lateinit var prefs: android.content.SharedPreferences
     private lateinit var adManager: AdManager
+    private lateinit var nativeSlot: LinearLayout
     private val eur0: NumberFormat = NumberFormat.getCurrencyInstance(Locale.GERMANY).apply {
         maximumFractionDigits = 0
         minimumFractionDigits = 0
@@ -310,6 +311,8 @@ class MainActivity : AppCompatActivity() {
         }
         col.addView(planCard, lp(top = 12))
 
+        nativeSlot = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        col.addView(nativeSlot, lp(top = 14))
         col.addView(text("Vereinfachte Berechnung: Zinsen werden monatlich auf die Restschuld berechnet (Zinssatz geteilt durch 12), Rate und Sonderzahlung wirken zum Monatsende. Die Zahlen der Bank können wegen Zinsberechnungsmethode, Gebühren und Zahlungstermin leicht abweichen. Keine Finanzberatung.", 11.5f, DIM), lp(top = 14))
         col.addView(button("Zurücksetzen") { resetAll() }, lp(top = 12))
 
@@ -354,7 +357,7 @@ class MainActivity : AppCompatActivity() {
         updateTermUi()
         renderCustom()
         recompute()
-        showIntro { adManager.start() }
+        showIntro { adManager.start(); adManager.loadNative(nativeSlot, GOLD, INK, PANEL) }
     }
 
     // ------------------------------------------------------------------ Bausteine
